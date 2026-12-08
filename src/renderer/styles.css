@@ -279,6 +279,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .key--playing { background: var(--c); border-color: var(--c); color: var(--dark); }
 .key--playing .key__icon, .key--playing .key__num, .key--playing .key__sub, .key--playing .key__sc { color: var(--dark); }
 .key--playing .key__sc { border-color: rgba(18, 19, 22, 0.4); }
+/* Repetição esperando outro som acabar: borda tracejada na cor da tecla. */
+.key--queued { border-style: dashed; border-color: var(--c); }
+.key--queued .key__sub { color: var(--text); }
 .key--problem .key__icon { color: var(--danger-text); }
 .key--problem .key__sub { color: var(--danger-text); }
 .key--selected { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }

@@ -12,6 +12,7 @@ import {
 import { dirName, isAudioFileName, pad2 } from '../shared/paths';
 import { displayCombo } from '../shared/accelerator';
 import { AudioEngine } from './audioEngine';
+import { RepeatQueue } from './repeatQueue';
 
 export type Mode = 'use' | 'edit';
 
@@ -56,6 +57,8 @@ export interface DeckState {
   view: 'key' | 'settings' | 'repeats';
   /** Estado das repetições como o processo principal manda (PRD 0003). */
   repeat: RepeatStatus;
+  /** Teclas (bankId:index) cuja repetição de som espera outro som acabar. */
+  queued: string[];
   folder: FolderListing | null;
   folderLoading: boolean;
   error: { text: string; source?: string } | null;
@@ -89,6 +92,15 @@ export class Deck {
   /** Teclas cuja repetição já avisou que foi pulada por um problema (RF-13: avisa uma vez só). */
   private repeatWarned = new Set<string>();
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Repetições de som esperam a vez: nunca tocam por cima de outro som. */
+  readonly repeatQueue = new RepeatQueue({
+    playing: () => this.audio.activeKeyIds().length > 0,
+    play: async (keyId) => {
+      const cut = keyId.lastIndexOf(':');
+      await this.runKey(keyId.slice(0, cut), Number(keyId.slice(cut + 1)), 'repeat');
+    },
+    changed: (ids) => this.set({ queued: [...ids] }),
+  });
 
   constructor(readonly host: HostApi) {
     this.state = {
@@ -107,6 +119,7 @@ export class Deck {
       mode: 'edit',
       view: 'key',
       repeat: { paused: false, items: [] },
+      queued: [],
       folder: null,
       folderLoading: false,
       error: null,
@@ -120,7 +133,11 @@ export class Deck {
     };
     // Uma falha numa tecla nunca afeta as outras (RF-53): só mostra a mensagem.
     this.audio.onError = (keyId, msg) => this.setError(msg, this.describeKeyId(keyId));
-    this.audio.subscribe(() => this.emit());
+    this.audio.subscribe(() => {
+      this.emit();
+      // Um som acabou ou parou: a próxima repetição da fila pode tocar.
+      this.repeatQueue.pump();
+    });
   }
 
   // ---------- assinatura de mudanças ----------
@@ -238,8 +255,12 @@ export class Deck {
     this.emit();
 
     this.host.onShortcut((bankId, index) => void this.runKey(bankId, index));
-    this.host.onRepeatFire((bankId, index) => void this.runKey(bankId, index, 'repeat'));
-    this.host.onRepeatStatus((repeat) => this.set({ repeat }));
+    this.host.onRepeatFire((bankId, index) => this.repeatFired(bankId, index));
+    this.host.onRepeatStatus((repeat) => {
+      // Repetições pausadas (botão, atalho ou Parar tudo): quem esperava na fila não toca mais.
+      if (repeat.paused) this.repeatQueue.clear();
+      this.set({ repeat });
+    });
     this.host.onEpidemicProgress((id, progress) => {
       if (this.state.downloading?.id === id) this.set({ downloading: { id, progress } });
     });
@@ -330,6 +351,8 @@ export class Deck {
     const source = this.describeKeyId(keyIdOf(bankId, index));
     const keyId = keyIdOf(bankId, index);
     const repeat = origin === 'repeat';
+    // Apertada à mão enquanto esperava na fila: já tocou agora, não toca de novo depois.
+    if (!repeat) this.repeatQueue.remove(keyId);
     const fail = (text: string) => {
       if (!repeat) {
         this.setError(text, source);
@@ -389,8 +412,27 @@ export class Deck {
     void this.runKey(this.bank.id, this.state.sel);
   }
 
-  /** Parar tudo: para os sons e também pausa as repetições (PRD 0003, RF-24). */
+  /**
+   * O processo principal mandou repetir uma tecla. Funções que tocam som passam pela fila (nunca por cima de
+   * outro som); as outras (abrir site, enviar atalho…) executam na hora.
+   */
+  private repeatFired(bankId: string, index: number): void {
+    const key = this.state.config.banks.find((b) => b.id === bankId)?.keys[index];
+    const fn = key ? getFunction(key.fn) : undefined;
+    if (!key || !fn?.isActive || fn.noRepeat) {
+      void this.runKey(bankId, index, 'repeat');
+      return;
+    }
+    const keyId = keyIdOf(bankId, index);
+    // O som desta tecla ainda toca: pula o ciclo, sem cortar o som e sem entrar na fila (RF-11).
+    if (fn.isActive(this.withOptions(fn, key), this.ctx(keyId))) return;
+    this.repeatQueue.fire(keyId);
+  }
+
+  /** Parar tudo: para os sons, esvazia a fila e também pausa as repetições (PRD 0003, RF-24). */
   stopAll(): void {
+    // Antes de parar os sons, senão a fila tocaria a próxima assim que o som atual parasse.
+    this.repeatQueue.clear();
     this.audio.stopAll();
     this.audio.stopPreview();
     this.clearError();
@@ -417,6 +459,9 @@ export class Deck {
 
   async syncRepeats(force: boolean): Promise<void> {
     const specs = this.repeatSpecs();
+    // Tecla que deixou de repetir (desligada, limpa, conjunto excluído) sai da fila.
+    const repeating = new Set(specs.map((r) => keyIdOf(r.bankId, r.index)));
+    this.repeatQueue.keep((id) => repeating.has(id));
     const signature = JSON.stringify(specs);
     if (!force && signature === this.repeatSignature) return;
     this.repeatSignature = signature;
@@ -682,6 +727,9 @@ export class Deck {
     const fb = banks.findIndex((b) => b.id === from.bankId);
     const tb = banks.findIndex((b) => b.id === to.bankId);
     if (fb < 0 || tb < 0) return;
+    // Mover reinicia a contagem (RF-6): as duas posições saem da fila.
+    this.repeatQueue.remove(keyIdOf(from.bankId, from.index));
+    this.repeatQueue.remove(keyIdOf(to.bankId, to.index));
     this.audio.dispose(keyIdOf(from.bankId, from.index));
     this.audio.dispose(keyIdOf(to.bankId, to.index));
     this.updateConfig((c) => {
@@ -1061,6 +1109,7 @@ export class Deck {
 
   /** Troca toda a configuração (importar ou restaurar), mantendo a posição da janela. */
   private async applyConfig(next: Config, view: 'key' | 'settings'): Promise<void> {
+    this.repeatQueue.clear();
     this.audio.disposeWhere(() => true);
     this.updateConfig((c) => {
       Object.assign(c, { ...next, window: c.window });

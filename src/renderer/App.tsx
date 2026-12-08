@@ -305,9 +305,11 @@ function KeyButton({ deck, index }: Props & { index: number }) {
   const shortcutFailed = !!k.shortcut && !!s.shortcutFailures[k.shortcut];
   const problem = issue?.short ?? (unknownFn ? 'Função desconhecida' : shortcutFailed ? 'Atalho indisponível' : '');
   const showProblem = !playing && !!problem;
+  // A repetição disparou, mas outro som está tocando: espera a vez na fila.
+  const queued = !playing && !empty && s.queued.includes(keyId);
   const label = deck.keyLabel(k);
   const badge = fn?.badge?.(deck.withOptions(fn, k)) ?? null;
-  const sub = play?.sub ?? (problem || badge?.sub || '');
+  const sub = play?.sub ?? (queued ? 'Na fila' : problem || badge?.sub || '');
   const icon = empty ? 'plus' : showProblem ? 'alert' : playing ? 'stop' : badge?.icon ?? fn!.icon;
   const selected = s.mode === 'edit' && s.sel === index;
   const editing = s.mode === 'edit';
@@ -317,6 +319,7 @@ function KeyButton({ deck, index }: Props & { index: number }) {
   const aria =
     `Tecla ${index + 1}: ${label}` +
     (playing ? ', tocando' : '') +
+    (queued ? ', na fila' : '') +
     (showProblem ? `, ${problem}` : badge?.sub && !playing ? `, ${badge.sub}` : '') +
     (rep ? (repPaused ? ', repetição pausada' : `, repete a cada ${minutesText(rep.intervalMin)}`) : '') +
     (k.shortcut && !empty ? `, atalho ${displayCombo(k.shortcut, deck.host.platform)}` : '');
@@ -329,6 +332,7 @@ function KeyButton({ deck, index }: Props & { index: number }) {
         empty && 'key--empty',
         !empty && 'key--set',
         playing && 'key--playing',
+        queued && 'key--queued',
         showProblem && 'key--problem',
         selected && 'key--selected',
       )}
@@ -1363,6 +1367,7 @@ function RepeatsPanel({ deck }: Props) {
         <ul class="replist">
           {rows.map(({ r, bank, key }) => {
             const label = deck.keyLabel(key);
+            const queued = s.queued.includes(keyIdOf(r.bankId, r.index));
             return (
               <li key={r.repeatId} class="reprow">
                 <div class="reprow__main">
@@ -1373,6 +1378,7 @@ function RepeatsPanel({ deck }: Props) {
                     <span class="reprow__label">{label}</span>
                     <span class="reprow__meta">
                       {bank.name} · a cada {r.intervalMin} min
+                      {queued && ' · na fila'}
                     </span>
                   </span>
                   <span class={cx('reprow__time', paused && 'reprow__time--paused')}>{paused ? 'pausa' : formatRemaining(r.remainingMs)}</span>
