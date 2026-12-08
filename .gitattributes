@@ -1,0 +1,12 @@
+# Texto com fim de linha normalizado no repositório (LF) e convertido na hora do checkout.
+* text=auto
+
+# Scripts do Windows precisam de CRLF para rodar com dois cliques.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binários
+*.woff2 binary
+*.png binary
+*.mp3 binary
+*.wav binary

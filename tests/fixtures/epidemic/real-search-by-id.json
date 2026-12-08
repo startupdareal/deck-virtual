@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"data\":{\"soundEffects\":{\"nodes\":[{\"soundEffect\":{\"id\":\"4047b806-552d-4876-999e-1c1627a41409\",\"title\":\"Crowds, Applause, Medium Size, Indoor, Close 04\",\"audioFile\":{\"durationInMilliseconds\":7681,\"waveformUrl\":\"https://audiocdn.epidemicsound.com/waveform/01KK1V4NXK2Z97ZVG1VQDVAT4F.json\",\"lqmp3Url\":\"https://audiocdn.epidemicsound.com/lqmp3/01KK1PRD3BJJ2257FBAW2E79SM.mp3\"},\"tags\":[{\"id\":\"b6d0421a-9830-409e-ac0e-16e82341739d\",\"displayName\":\"applause\",\"slug\":\"crowds--applause\"}]}}],\"meta\":{\"total\":1},\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}}}"
+    }
+  ],
+  "isError": false
+}

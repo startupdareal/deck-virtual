@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"errors\":[{\"message\":\"Unexpected error occurred\",\"path\":[\"variable\",\"query\"],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}],\"data\":null}"
+    }
+  ],
+  "isError": true
+}

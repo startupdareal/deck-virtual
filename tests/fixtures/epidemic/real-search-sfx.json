@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"data\":{\"soundEffects\":{\"nodes\":[{\"soundEffect\":{\"id\":\"4047b806-552d-4876-999e-1c1627a41409\",\"title\":\"Crowds, Applause, Medium Size, Indoor, Close 04\",\"audioFile\":{\"durationInMilliseconds\":7681,\"waveformUrl\":\"https://audiocdn.epidemicsound.com/waveform/01KK1V4NXK2Z97ZVG1VQDVAT4F.json\",\"lqmp3Url\":\"https://audiocdn.epidemicsound.com/lqmp3/01KK1PRD3BJJ2257FBAW2E79SM.mp3\"},\"tags\":[{\"id\":\"b6d0421a-9830-409e-ac0e-16e82341739d\",\"displayName\":\"applause\",\"slug\":\"crowds--applause\"}]}},{\"soundEffect\":{\"id\":\"906068b1-6143-4b2b-b75b-885102de5e03\",\"title\":\"Crowds, Applause, Medium Size, Indoor, Medium Distance 05\",\"audioFile\":{\"durationInMilliseconds\":15155,\"waveformUrl\":\"https://audiocdn.epidemicsound.com/waveform/01KK1V4N891KAJXNEGVBMQFX1E.json\",\"lqmp3Url\":\"https://audiocdn.epidemicsound.com/lqmp3/01KK1PRCQ85VQ49M3HP1T97MV8.mp3\"},\"tags\":[{\"id\":\"b6d0421a-9830-409e-ac0e-16e82341739d\",\"displayName\":\"applause\",\"slug\":\"crowds--applause\"}]}},{\"soundEffect\":{\"id\":\"962b2e84-d7d7-471d-aef3-de53074f68de\",\"title\":\"Crowds, Applause, Medium Size, Indoor, Medium Distance 01\",\"audioFile\":{\"durationInMilliseconds\":5611,\"waveformUrl\":\"https://audiocdn.epidemicsound.com/waveform/01KK1V4NWJR754B7TZB1XMJ7RM.json\",\"lqmp3Url\":\"https://audiocdn.epidemicsound.com/lqmp3/01KK1PRD2VMXAAT2CJ5PHZK37T.mp3\"},\"tags\":[{\"id\":\"b6d0421a-9830-409e-ac0e-16e82341739d\",\"displayName\":\"applause\",\"slug\":\"crowds--applause\"}]}}],\"meta\":{\"total\":768},\"pageInfo\":{\"hasNextPage\":true,\"endCursor\":\"eyJPZmZzZXQiOjMsIkxpbWl0IjozfQ\"}}}}"
+    }
+  ],
+  "isError": false
+}

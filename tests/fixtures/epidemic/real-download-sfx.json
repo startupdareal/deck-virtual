@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"errors\":[{\"message\":\"You don't have permission to download this asset\",\"path\":[\"soundEffectDownload\"],\"extensions\":{\"code\":\"FORBIDDEN\"}}],\"data\":null}"
+    }
+  ],
+  "isError": true
+}

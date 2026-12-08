@@ -1,0 +1,1265 @@
+[
+  {
+    "name": "DownloadSoundEffect",
+    "description": "Returns a signed URL for downloading the sound effect.\n\nIf downloads are temporarily unavailable, this fails with the error code\nRETRY_LATER. Do not retry immediately: wait the number of seconds in the\nerror's retryAfterSeconds extension, when it is set, before trying again.\nThe returned value has type `SoundEffectDownload`\n---\nenum DownloadFileType {\n  MP3\n  WAV\n}\n\ntype SoundEffectDownload {\n  assetUrl: String!\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+          "type": "string",
+          "format": "uuid"
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "fileType": {
+              "description": "\n\nValues:\nMP3: \nWAV: ",
+              "type": "string",
+              "enum": [
+                "MP3",
+                "WAV"
+              ]
+            },
+            "bundle": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "fileType"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "options"
+      ]
+    },
+    "annotations": {
+      "title": "Download a sound effect",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "EditRecording",
+    "description": "Create edited versions of the recording\nThe returned value has type `RecordingEditJob`\n---\nenum RecordingEditDownloadAudioFormat {\n  MP3\n  WAV\n}\n\ntype RecordingEditJob {\n  id: UUID!\n  status: RecordingEditJobStatus!\n}\n\nenum RecordingEditJobStatus {\n  PENDING\n  IN_PROGRESS\n  COMPLETED\n  FAILED\n}\n\nenum RecordingEditPreferenceType {\n  PREFER\n  AVOID\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+          "type": "string",
+          "format": "uuid"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "targetDurationMs": {
+              "description": "Creates a version of the recording with the given duration in milliseconds (maximum 300000ms)",
+              "type": "integer"
+            },
+            "loopable": {
+              "description": "Whether the outputs should be loopable - i.e., seamless when repeated.",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "preferenceRegions": {
+              "description": "Preferences for certain regions of the original recording",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "startMs": {
+                        "description": "Start time in milliseconds.",
+                        "type": "integer"
+                      },
+                      "endMs": {
+                        "description": "End time in milliseconds.",
+                        "type": "integer"
+                      },
+                      "preferenceType": {
+                        "description": "\n\nValues:\nPREFER: \nAVOID: ",
+                        "type": "string",
+                        "enum": [
+                          "PREFER",
+                          "AVOID"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "startMs",
+                      "endMs",
+                      "preferenceType"
+                    ]
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "requiredRegionsAtOffsets": {
+              "description": "Required regions of the original recording to be included in edits. This region must be included at a specific offset timestamp on the output recording edits.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "startMs": {
+                        "description": "Start time in milliseconds.",
+                        "type": "integer"
+                      },
+                      "endMs": {
+                        "description": "End time in milliseconds.",
+                        "type": "integer"
+                      },
+                      "offsetMsInEdit": {
+                        "description": "Offset in milliseconds in the output recording edit. The region will be included at this offset.",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "startMs",
+                      "endMs",
+                      "offsetMsInEdit"
+                    ]
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "downloadAudioFormat": {
+              "description": "\n\nValues:\nMP3: \nWAV: ",
+              "type": "string",
+              "enum": [
+                "MP3",
+                "WAV"
+              ]
+            },
+            "skipStems": {
+              "description": "Whether to skip generating individual stems, useful for faster creating edits faster",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxResults": {
+              "description": "Maximum number of track edits to return.",
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "forceDuration": {
+              "description": "Whether to force the exact duration specified in targetDurationMs",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "targetDurationMs",
+            "downloadAudioFormat"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "input"
+      ]
+    },
+    "annotations": {
+      "title": "Create edited versions of a track",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "PollEditRecordingJob",
+    "description": "Get the status of a recording edit job\nThe returned value has type `RecordingEditJob`\n---\ntype RecordingEdit {\n  \"\"\"Edit ID, can be used to download this specific edit\"\"\"\n  id: UUID!\n  \"\"\"Low-quality mp3 preview URL\"\"\"\n  fullMixPreviewUrl: String!\n  \"\"\"Duration in milliseconds\"\"\"\n  durationMs: Int!\n}\n\ntype RecordingEditJob {\n  id: UUID!\n  status: RecordingEditJobStatus!\n  \"\"\"This field is populated when status is COMPLETED\"\"\"\n  edit: RecordingEdit @deprecated(reason: \"Use 'edits' field instead to get all generated edits\")\n}\n\nenum RecordingEditJobStatus {\n  PENDING\n  IN_PROGRESS\n  COMPLETED\n  FAILED\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "title": "Check track edit status",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "DownloadRecording",
+    "description": "Returns a signed URL for downloading the recording.\n\nIf downloads are temporarily unavailable, this fails with the error code\nRETRY_LATER. Do not retry immediately: wait the number of seconds in the\nerror's retryAfterSeconds extension, when it is set, before trying again.\nThe returned value has type `RecordingDownload`\n---\nenum DownloadFileType {\n  MP3\n  WAV\n}\n\ntype RecordingDownload {\n  assetUrl: String!\n}\n\nenum RecordingDownloadStemType {\n  FULL\n  BASS\n  DRUMS\n  INSTRUMENTS\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+          "type": "string",
+          "format": "uuid"
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "fileType": {
+              "description": "\n\nValues:\nMP3: \nWAV: ",
+              "type": "string",
+              "enum": [
+                "MP3",
+                "WAV"
+              ]
+            },
+            "stemType": {
+              "description": "\n\nValues:\nFULL: \nBASS: \nDRUMS: \nINSTRUMENTS: ",
+              "type": "string",
+              "enum": [
+                "FULL",
+                "BASS",
+                "DRUMS",
+                "INSTRUMENTS"
+              ]
+            },
+            "bundle": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "fileType",
+            "stemType"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "options"
+      ]
+    },
+    "annotations": {
+      "title": "Download a music track",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "DownloadRecordingEdit",
+    "description": "Download a high-quality version of an edited recording\nThe returned value has type `RecordingEditDownload`\n---\ntype RecordingEditDownload {\n  assetUrl: String!\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "jobId": {
+              "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+              "type": "string",
+              "format": "uuid"
+            },
+            "editId": {
+              "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "jobId",
+            "editId"
+          ]
+        }
+      },
+      "required": [
+        "input"
+      ]
+    },
+    "annotations": {
+      "title": "Download an edited track",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "SearchSimilarToRecording",
+    "description": "The returned value has type `Recording`\n---\ntype Artist {\n  id: UUID!\n  name: String!\n  slug: String!\n}\n\ntype AudioFile {\n  durationInMilliseconds: Int!\n  \"\"\"Low-quality mp3 preview URL\"\"\"\n  lqmp3Url: String!\n  waveformUrl: String!\n}\n\ntype Credit {\n  role: CreditRole!\n  artist: Artist!\n}\n\nenum CreditRole {\n  COMPOSER\n  MAIN_ARTIST\n  FEATURED_ARTIST\n  PRODUCER\n}\n\ntype PageInfo {\n  hasNextPage: Boolean!\n  endCursor: String\n}\n\ntype Recording {\n  id: UUID!\n  title: String!\n  bpm: Int!\n  coverArtUrl: String!\n  audioFile: AudioFile!\n  stems: [Stem!]!\n  tags: [Tag!]!\n  \"\"\"Search for recordings similar to this recording\"\"\"\n  similarRecordings(after: String, first: Int): RecordingConnection!\n  credits: [Credit!]!\n}\n\ntype RecordingConnection {\n  nodes: [Recording!]!\n  pageInfo: PageInfo!\n}\n\ntype Stem {\n  type: StemType!\n  audioFile: AudioFile!\n}\n\nenum StemType {\n  DRUMS\n  BASS\n  MELODY\n  INSTRUMENTS\n  CLEAN_VOCALS\n  VOCALS\n}\n\ntype Tag {\n  displayName: String!\n  dimension: TaxonomyDimension!\n}\n\ntype TaxonomyDimension {\n  name: String!\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+          "type": "string",
+          "format": "uuid"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "title": "Find similar music tracks",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "SearchSoundEffects",
+    "description": "The returned value has type `SoundEffectSearchConnection`\n---\ntype AudioFile {\n  durationInMilliseconds: Int!\n  \"\"\"Low-quality mp3 preview URL\"\"\"\n  lqmp3Url: String!\n  waveformUrl: String!\n}\n\nenum FilterMatchType {\n  ALL\n  ANY\n  NOT_ANY\n}\n\ntype PageInfo {\n  hasNextPage: Boolean!\n  endCursor: String\n}\n\nenum SortOrder {\n  ASCENDING\n  DESCENDING\n}\n\ntype SoundEffect {\n  id: UUID!\n  title: String!\n  audioFile: AudioFile!\n  tags: [Tag!]!\n}\n\ntype SoundEffectSearchConnection {\n  nodes: [SoundEffectWithSearchMeta!]!\n  pageInfo: PageInfo!\n  meta: SoundEffectSearchMeta!\n}\n\ntype SoundEffectSearchMeta {\n  total: Int!\n}\n\nenum SoundEffectSortBy {\n  RELEVANCE\n  POPULARITY\n  DATE\n  DURATION\n  TITLE\n}\n\ntype SoundEffectWithSearchMeta {\n  soundEffect: SoundEffect!\n}\n\ntype Tag {\n  id: UUID!\n  displayName: String!\n  slug: String!\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "filter": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "duration": {
+                  "description": "Filter on duration in milliseconds",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "max": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tagSlugs": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "matchType": {
+                          "description": "\n\nValues:\nALL: \nANY: \nNOT_ANY: ",
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "ANY",
+                            "NOT_ANY"
+                          ]
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "matchType",
+                        "values"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "soundEffectIDs": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "description": "\n\nValues:\nRELEVANCE: \nPOPULARITY: \nDATE: \nDURATION: \nTITLE: ",
+                  "type": "string",
+                  "enum": [
+                    "RELEVANCE",
+                    "POPULARITY",
+                    "DATE",
+                    "DURATION",
+                    "TITLE"
+                  ]
+                },
+                "order": {
+                  "description": "\n\nValues:\nASCENDING: \nDESCENDING: ",
+                  "type": "string",
+                  "enum": [
+                    "ASCENDING",
+                    "DESCENDING"
+                  ]
+                }
+              },
+              "required": [
+                "by",
+                "order"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "annotations": {
+      "title": "Search sound effects",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "SearchSimilarToSoundEffect",
+    "description": "The returned value has type `SoundEffect`\n---\ntype AudioFile {\n  durationInMilliseconds: Int!\n  \"\"\"Low-quality mp3 preview URL\"\"\"\n  lqmp3Url: String!\n  waveformUrl: String!\n}\n\ntype PageInfo {\n  hasNextPage: Boolean!\n  endCursor: String\n}\n\ntype SoundEffect {\n  id: UUID!\n  title: String!\n  audioFile: AudioFile!\n  tags: [Tag!]!\n  \"\"\"Search for sound effects similar to this sound effect\"\"\"\n  similarSoundEffects(after: String, first: Int): SoundEffectConnection!\n}\n\ntype SoundEffectConnection {\n  nodes: [SoundEffect!]!\n  pageInfo: PageInfo!\n}\n\ntype Tag {\n  id: UUID!\n  displayName: String!\n  slug: String!\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+          "type": "string",
+          "format": "uuid"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "title": "Find similar sound effects",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "SearchRecordings",
+    "description": "Search for recordings (music tracks) within the epidemic sound catalog.\nIt can be used to find music based on a search term, topic or an external identifier.\nFor finding similar music to an external track, first use the recordingsExternalReferences query to find the relevant identifiers..\n\nA search by external identifier can fail with the error code RETRY_LATER while that track is still being looked up.\nDo not retry immediately: wait the number of seconds in the error's retryAfterSeconds extension, when it is set,\nand then repeat the same search.\nThe returned value has type `RecordingSearchConnection`\n---\ntype Artist {\n  id: UUID!\n  name: String!\n  slug: String!\n}\n\ntype AudioFile {\n  durationInMilliseconds: Int!\n  \"\"\"Low-quality mp3 preview URL\"\"\"\n  lqmp3Url: String!\n  waveformUrl: String!\n}\n\ntype Credit {\n  role: CreditRole!\n  artist: Artist!\n}\n\nenum CreditRole {\n  COMPOSER\n  MAIN_ARTIST\n  FEATURED_ARTIST\n  PRODUCER\n}\n\nenum FilterMatchType {\n  ALL\n  ANY\n  NOT_ANY\n}\n\ntype PageInfo {\n  hasNextPage: Boolean!\n  endCursor: String\n}\n\ntype Recording {\n  id: UUID!\n  title: String!\n  bpm: Int!\n  coverArtUrl: String!\n  audioFile: AudioFile!\n  stems: [Stem!]!\n  tags: [Tag!]!\n  credits: [Credit!]!\n}\n\nenum RecordingExternalReferenceIDType {\n  SPOTIFY_TRACK\n}\n\ntype RecordingSearchConnection {\n  nodes: [RecordingWithSearchMeta!]!\n  pageInfo: PageInfo!\n  meta: RecordingSearchMeta!\n}\n\ntype RecordingSearchMeta {\n  total: Int!\n}\n\nenum RecordingSortBy {\n  RELEVANCE\n  POPULARITY\n  DATE\n  DURATION\n  TITLE\n  BPM\n}\n\ntype RecordingWithSearchMeta {\n  recording: Recording!\n}\n\nenum SortOrder {\n  ASCENDING\n  DESCENDING\n}\n\ntype Stem {\n  type: StemType!\n  audioFile: AudioFile!\n}\n\nenum StemType {\n  DRUMS\n  BASS\n  MELODY\n  INSTRUMENTS\n  CLEAN_VOCALS\n  VOCALS\n}\n\ntype Tag {\n  displayName: String!\n  dimension: TaxonomyDimension!\n}\n\ntype TaxonomyDimension {\n  name: String!\n}\n\nscalar UUID\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "description": "Specify exactly one of term, topic or externalID",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "topic": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "externalID": {
+                  "description": "Search for music recordings by external reference. External references can be found via the `recordingsExternalReferences` query.\nWhile the lookup for that external track is still in progress, the search can fail with the error code RETRY_LATER.\nWait the number of seconds in the error's retryAfterSeconds extension, when it is set, and then repeat the same search.",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "description": "\n\nValues:\nSPOTIFY_TRACK: ",
+                          "type": "string",
+                          "enum": [
+                            "SPOTIFY_TRACK"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "id"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "filter": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "duration": {
+                  "description": "Filter on duration in milliseconds",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "max": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bpm": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "min": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "max": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tagSlugs": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "matchType": {
+                          "description": "\n\nValues:\nALL: \nANY: \nNOT_ANY: ",
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "ANY",
+                            "NOT_ANY"
+                          ]
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "matchType",
+                        "values"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "moodSlugs": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "matchType": {
+                          "description": "\n\nValues:\nALL: \nANY: \nNOT_ANY: ",
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "ANY",
+                            "NOT_ANY"
+                          ]
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "matchType",
+                        "values"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "taxonomySlugs": {
+                  "description": "Filter on taxonomy slugs. This includes\n * Genres - The musical genre e.g. rock, pop, jazz, etc.\n * Decade - When the music style is from, e.g. 1980s, 2000s, 2010s, etc.\n * World Country - Describes what part of the world the style of the recording could be associated with. e.g. cuba, france, african-continent, australia, etc.",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "matchType": {
+                          "description": "\n\nValues:\nALL: \nANY: \nNOT_ANY: ",
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "ANY",
+                            "NOT_ANY"
+                          ]
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "matchType",
+                        "values"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "artistSlugs": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "matchType": {
+                          "description": "\n\nValues:\nALL: \nANY: \nNOT_ANY: ",
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "ANY",
+                            "NOT_ANY"
+                          ]
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "matchType",
+                        "values"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "featuredInstrumentSlugs": {
+                  "description": "Filter on featured instrument slugs, e.g. acoustic-guitar, accordion, electronic-drums",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "matchType": {
+                          "description": "\n\nValues:\nALL: \nANY: \nNOT_ANY: ",
+                          "type": "string",
+                          "enum": [
+                            "ALL",
+                            "ANY",
+                            "NOT_ANY"
+                          ]
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "matchType",
+                        "values"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "musicalKeys": {
+                  "description": "Filter on musical key slugs, e.g. c-minor, d-major, a-major",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "recordingIDs": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "vocals": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "description": "\n\nValues:\nRELEVANCE: \nPOPULARITY: \nDATE: \nDURATION: \nTITLE: \nBPM: ",
+                  "type": "string",
+                  "enum": [
+                    "RELEVANCE",
+                    "POPULARITY",
+                    "DATE",
+                    "DURATION",
+                    "TITLE",
+                    "BPM"
+                  ]
+                },
+                "order": {
+                  "description": "\n\nValues:\nASCENDING: \nDESCENDING: ",
+                  "type": "string",
+                  "enum": [
+                    "ASCENDING",
+                    "DESCENDING"
+                  ]
+                }
+              },
+              "required": [
+                "by",
+                "order"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "annotations": {
+      "title": "Search music tracks",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "SearchExternalReferences",
+    "description": "Search for external references. This can be used to find identifiers for music outside of epidemic sound.\nFor example if you query for \"Taylor Swift\", you may get back Spotify track IDs for Taylor Swift songs.\nThese references can then be used in a recordings query to find similar sounding music.\nThe returned value has type `RecordingExternalReferenceSearchConnection`\n---\n\"\"\"\nThis type represents some music or audio recording available in another system.\nFor example a Spotify track. The type will indicate which system it is.\n\"\"\"\ntype RecordingExternalReference {\n  type: RecordingExternalReferenceIDType!\n  id: String!\n}\n\nenum RecordingExternalReferenceIDType {\n  SPOTIFY_TRACK\n}\n\ntype RecordingExternalReferenceSearchConnection {\n  nodes: [RecordingExternalReference!]!\n}\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "term": {
+          "type": "string"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "term"
+      ]
+    },
+    "annotations": {
+      "title": "Find external track identifiers",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "GenerateVoiceover",
+    "description": "Generate a voiceover using text to speech\nThe returned value has type `VoiceoverGenerateStatus`\n---\nscalar UUID\n\ntype VoiceoverGenerateStatus {\n  \"\"\"The ID of the voiceover\"\"\"\n  id: UUID!\n  \"\"\"The status of the voiceover generation\"\"\"\n  status: VoiceoverGenerateStatusStatus!\n  \"\"\"The reason for voiceover generation failed status\"\"\"\n  failedReason: String!\n}\n\nenum VoiceoverGenerateStatusStatus {\n  DONE\n  GENERATING\n  FAILED\n}\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "voiceId": {
+              "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+              "type": "string",
+              "format": "uuid"
+            },
+            "text": {
+              "description": "The text to generate",
+              "type": "string"
+            },
+            "languageCode": {
+              "description": "The language code to generate the voiceover with",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "speed": {
+              "description": "The speed to generate the voiceover with, 0.0 represents the default speed (minimum -1, maximum 1)",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "voiceId",
+            "text"
+          ]
+        }
+      },
+      "required": [
+        "input"
+      ]
+    },
+    "annotations": {
+      "title": "Generate a voiceover",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "DownloadVoiceover",
+    "description": "Download a voiceover in high-quality\nThe returned value has type `VoiceoverDownload`\n---\nscalar UUID\n\ntype VoiceoverDownload {\n  \"\"\"The URL to download the voiceover\"\"\"\n  assetUrl: String!\n}\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      },
+      "required": [
+        "input"
+      ]
+    },
+    "annotations": {
+      "title": "Download a voiceover",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "PollVoiceoverGenerationStatus",
+    "description": "Get the status of a voiceover generation\nThe returned value has type `VoiceoverGenerateStatus`\n---\nscalar UUID\n\ntype VoiceoverGenerateStatus {\n  \"\"\"The ID of the voiceover\"\"\"\n  id: UUID!\n  \"\"\"The status of the voiceover generation\"\"\"\n  status: VoiceoverGenerateStatusStatus!\n  \"\"\"The reason for voiceover generation failed status\"\"\"\n  failedReason: String!\n}\n\nenum VoiceoverGenerateStatusStatus {\n  DONE\n  GENERATING\n  FAILED\n}\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "title": "Check voiceover generation status",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "GetVoiceover",
+    "description": "The returned value has type `Voiceover`\n---\nscalar UUID\n\ntype Voiceover {\n  id: UUID!\n  \"\"\"The text that was used to create the voiceover\"\"\"\n  text: String!\n  \"\"\"The speed that the voiceover was created with, between -1.0 and 1.0\"\"\"\n  speed: Float!\n  \"\"\"\n  The IETF BCP 47 language code that was used when creating the voiceover\n  \"\"\"\n  languageCode: String!\n  audio: VoiceoverAudio!\n  waveform: VoiceoverWaveform!\n}\n\ntype VoiceoverAudio {\n  \"\"\"Preview URL of the audio file\"\"\"\n  playbackUrl: String!\n  \"\"\"The duration of the audio file in milliseconds\"\"\"\n  durationMs: Int!\n}\n\ntype VoiceoverWaveform {\n  \"\"\"URL for the waveform data\"\"\"\n  signedUrl: String!\n}\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "A UUID, e.g. 123e4567-e89b-12d3-a456-426614174000",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "title": "Get a voiceover",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "ListVoices",
+    "description": "Lists the voice artist voices available to use\nThe returned value has type `VoiceConnection`\n---\ntype OffsetPageInfo {\n  hasMoreItems: Boolean!\n  offset: Int!\n  limit: Int!\n}\n\nscalar UUID\n\ntype Voice {\n  id: UUID!\n  title: String!\n  exampleAudioUrl: String!\n  artwork: VoiceImages!\n  languageCode: String!\n  languages: [String!]!\n  metadata: VoiceMetadata!\n}\n\ntype VoiceConnection {\n  nodes: [Voice!]!\n  pageInfo: OffsetPageInfo!\n}\n\ntype VoiceImages {\n  baseUrl: String!\n}\n\ntype VoiceMetadata {\n  gender: String!\n  location: String!\n  biography: String!\n  characteristics: String!\n}\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "annotations": {
+      "title": "List voice artist voices",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "ListUserGeneratedVoices",
+    "description": "Lists the user generated voices available to use\nThe returned value has type `UserGeneratedVoiceConnection`\n---\nscalar UUID\n\ntype UserGeneratedVoice {\n  id: UUID!\n  title: String!\n  \"\"\"The IETF BCP 47 language code that was used when generating the voice.\"\"\"\n  languageCode: String!\n}\n\ntype UserGeneratedVoiceConnection {\n  nodes: [UserGeneratedVoice!]!\n}\n",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "annotations": {
+      "title": "List your generated voices",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  }
+]

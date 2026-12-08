@@ -1,0 +1,21 @@
+# Dependências e saídas de build (recriadas com npm install / npm run build)
+node_modules/
+dist/
+release/
+
+# Dados locais do usuário: cópias automáticas e a cópia da configuração antiga
+backups/
+config-antigo.json
+
+# Segredos e arquivos de ambiente (a chave da Epidemic Sound nunca deve entrar no repositório)
+.env
+.env.*
+*.bin
+
+# Sistema e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.log
